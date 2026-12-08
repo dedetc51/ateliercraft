@@ -12,3 +12,8 @@ atelier-core = { path = "../../../crates/atelier-core" }
 tauri = { version = "2", features = [] }
 tauri-plugin-dialog = "2"
 serde.workspace = true
+serde_json.workspace = true
+semver = "1"
+reqwest = { version = "0.13", default-features = false, features = ["blocking", "json", "rustls"] }
+sha2 = "0.11"
+tempfile = "3"

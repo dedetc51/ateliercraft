@@ -25,3 +25,9 @@ Parcours attendu :
 Prévoir les états « Version à jour », « Aucune version publiée », absence de réseau, erreur GitHub et téléchargement interrompu. Le travail de conception reste disponible hors ligne et aucun compte obligatoire ne doit être ajouté.
 
 La publication des versions et des installateurs sur GitHub Releases sera mise en place séparément, avec autorisation. La logique de vérification et de téléchargement sera portée par Rust ; aucune permission réseau générique ne sera donnée à l’interface. Tester notamment les versions bêta/stables, les architectures, le refus du téléchargement, les réponses invalides et les fichiers incomplets.
+
+## Alpha 0.1.1 — périmètre avancé à la demande utilisateur
+
+La recherche de mises à jour et les journaux sont avancés à l’alpha, avec le fonctionnement décrit dans [UPDATES_AND_LOGS.md](UPDATES_AND_LOGS.md). La section bêta ci-dessus décrit la demande initiale ; elle n’impose plus d’attendre la bêta.
+
+L’atelier gagne une configuration de pièce rectangulaire dès la création, des boutons de configuration et d’ajout de panneaux/caissons, plusieurs caissons paramétrables dans le même projet et une vue d’ensemble 3D. L’apparence reste provisoire. Les murs polygonaux, ouvertures, outils de dessin libre, déplacements à la souris, rotation des meubles et assemblages avancés restent à développer. Les blocages V0.1 déjà documentés (récents, récupération, sauvegarde automatique) restent ouverts.

@@ -32,6 +32,14 @@ const Viewport = lazy(() =>
 import { displayMm, emptySnapshot, type Panel, type Snapshot } from './types';
 import { usePreferences } from './theme';
 import { fr } from './i18n';
+import {
+  UpdatesPanel,
+  LogsPage,
+  reportDiagnostic,
+  APP_VERSION,
+} from './Support';
+import { WorkshopForm, RoomFields, type WorkshopKind } from './WorkshopForm';
+import type { Furniture } from './types';
 const desktop = isTauri();
 const previewPanel: Panel = {
   id: 'preview',
@@ -40,7 +48,7 @@ const previewPanel: Panel = {
   width_um: 560000,
   thickness_um: 18000,
 };
-type Page = 'home' | 'editor' | 'settings';
+type Page = 'home' | 'editor' | 'settings' | 'logs';
 
 export function App() {
   const [snapshot, setSnapshot] = useState<Snapshot>(emptySnapshot);
@@ -51,6 +59,15 @@ export function App() {
   const [notice, setNotice] = useState('');
   const [creating, setCreating] = useState(false);
   const [name, setName] = useState('Mon premier meuble');
+  const [roomDimensions, setRoomDimensions] = useState({
+    length: '4000',
+    width: '3000',
+    height: '2500',
+  });
+  const [workshop, setWorkshop] = useState<{
+    kind: WorkshopKind;
+    furniture?: Furniture;
+  } | null>(null);
   const { theme, setTheme } = usePreferences();
   const [systemDark, setSystemDark] = useState(
     () => matchMedia('(prefers-color-scheme: dark)').matches,
@@ -85,11 +102,39 @@ export function App() {
               ? previous
               : (result.project?.panels[0]?.id ?? null),
           );
+          reportDiagnostic(
+            (
+              {
+                configure_room: 'workshop.room.ok',
+                put_furniture: 'workshop.furniture.ok',
+                add_panel: 'workshop.panel.ok',
+                new_project: 'project.new.ok',
+                open_project: 'project.open.ok',
+                save_project: 'project.save.ok',
+                resize_panel: 'project.resize.ok',
+                history: 'history.ok',
+              } as Record<string, string>
+            )[command] ?? 'ipc.failed',
+          );
           if (command === 'save_project') setNotice('Projet enregistré.');
           return true;
         }
         return false;
       } catch (e) {
+        reportDiagnostic(
+          (
+            {
+              configure_room: 'workshop.room.failed',
+              put_furniture: 'workshop.furniture.failed',
+              add_panel: 'workshop.panel.failed',
+              new_project: 'project.new.failed',
+              open_project: 'project.open.failed',
+              save_project: 'project.save.failed',
+              resize_panel: 'project.resize.failed',
+              history: 'history.failed',
+            } as Record<string, string>
+          )[command] ?? 'ipc.failed',
+        );
         setError(String(e));
         return false;
       } finally {
@@ -128,6 +173,7 @@ export function App() {
       if (payload === 'project-save-as') save(true);
       if (payload === 'page-editor') setPage('editor');
       if (payload === 'page-home') setPage('home');
+      if (payload === 'page-logs') setPage('logs');
       if (payload === 'page-settings') setPage('settings');
     })
       .then((fn) => {
@@ -173,7 +219,7 @@ export function App() {
   const create = async (event: FormEvent) => {
     event.preventDefault();
     if (!(await canReplace())) return;
-    if (await run('new_project', { name })) {
+    if (await run('new_project', { name, room: roomDimensions })) {
       setCreating(false);
       setPage('editor');
     }
@@ -223,6 +269,13 @@ export function App() {
         </div>
         <div className="sidebar-bottom">
           <button
+            className={page === 'logs' ? 'nav-item active' : 'nav-item'}
+            onClick={() => setPage('logs')}
+          >
+            <CircleHelp size={18} />
+            Journaux
+          </button>
+          <button
             className={page === 'settings' ? 'nav-item active' : 'nav-item'}
             onClick={() => setPage('settings')}
           >
@@ -230,7 +283,7 @@ export function App() {
             {fr.settings}
           </button>
           <div className="version">
-            AtelierCraft <span>0.1.0</span>
+            AtelierCraft <span>{APP_VERSION}</span>
           </div>
         </div>
       </aside>
@@ -241,9 +294,11 @@ export function App() {
             <strong>
               {page === 'home'
                 ? fr.home
-                : page === 'settings'
-                  ? fr.settings
-                  : (snapshot.project?.name ?? fr.editor)}
+                : page === 'logs'
+                  ? 'Journaux'
+                  : page === 'settings'
+                    ? fr.settings
+                    : (snapshot.project?.name ?? fr.editor)}
             </strong>
           </div>
           <span className="local-badge">
@@ -445,6 +500,49 @@ export function App() {
                 </button>
               </div>
             </div>
+            <div
+              className="modelling-tools"
+              role="toolbar"
+              aria-label="Outils de conception"
+            >
+              <button
+                className="button secondary"
+                disabled={!desktop || busy || !snapshot.project}
+                onClick={() => {
+                  setError('');
+                  setWorkshop({ kind: 'room' });
+                }}
+              >
+                Configurer la pièce
+              </button>
+              <button
+                className="button secondary"
+                disabled={!desktop || busy || !snapshot.project}
+                onClick={() => {
+                  setError('');
+                  setWorkshop({ kind: 'panel' });
+                }}
+              >
+                Ajouter un panneau
+              </button>
+              <button
+                className="button primary"
+                disabled={!desktop || busy || !snapshot.project?.room}
+                onClick={() => {
+                  setError('');
+                  setWorkshop({ kind: 'furniture' });
+                }}
+              >
+                Ajouter un caisson
+              </button>
+              {snapshot.project?.room && (
+                <span className="small muted">
+                  Pièce : {displayMm(snapshot.project.room.length_um)} ×{' '}
+                  {displayMm(snapshot.project.room.width_um)} ×{' '}
+                  {displayMm(snapshot.project.room.height_um)} mm
+                </span>
+              )}
+            </div>
             <div className="editor-body">
               <aside className="tree panel">
                 <h2>{fr.projectTree}</h2>
@@ -453,6 +551,19 @@ export function App() {
                   <Layers3 size={16} />
                   {snapshot.project?.name ?? 'Scène de démonstration'}
                 </div>
+                {snapshot.project?.furniture?.map((furniture) => (
+                  <button
+                    key={furniture.id}
+                    className="tree-item furniture-item"
+                    onClick={() => {
+                      setError('');
+                      setWorkshop({ kind: 'furniture', furniture });
+                    }}
+                  >
+                    <Armchair size={16} />
+                    {furniture.name} · Configurer
+                  </button>
+                ))}
                 {(snapshot.project?.panels ?? [previewPanel]).map((p) => (
                   <button
                     key={p.id}
@@ -485,9 +596,10 @@ export function App() {
                   }
                 >
                   <Viewport
-                    panel={panel}
-                    selected={selected === panel.id}
-                    onSelect={() => setSelected(panel.id)}
+                    panels={snapshot.project?.panels ?? [previewPanel]}
+                    room={snapshot.project?.room ?? null}
+                    selected={selected}
+                    onSelect={setSelected}
                     dark={dark}
                   />
                 </Suspense>
@@ -497,11 +609,32 @@ export function App() {
               </section>
               <aside className="inspector panel">
                 <h2>{fr.inspector}</h2>
+                {panel.furniture_id && (
+                  <button
+                    className="button secondary"
+                    onClick={() => {
+                      const furniture = snapshot.project?.furniture?.find(
+                        (f) => f.id === panel.furniture_id,
+                      );
+                      if (furniture) {
+                        setError('');
+                        setWorkshop({ kind: 'furniture', furniture });
+                      }
+                    }}
+                  >
+                    Configurer ce meuble
+                  </button>
+                )}
                 {selected === panel.id ? (
                   <Inspector
                     key={`${panel.id}-${panel.length_um}-${panel.width_um}-${panel.thickness_um}`}
                     panel={panel}
-                    disabled={!desktop || busy || !snapshot.project}
+                    disabled={
+                      !desktop ||
+                      busy ||
+                      !snapshot.project ||
+                      !!panel.furniture_id
+                    }
                     onApply={(length, width, thickness) =>
                       void run('resize_panel', {
                         id: panel.id,
@@ -531,10 +664,12 @@ export function App() {
             </footer>
           </>
         )}
+        {page === 'logs' && <LogsPage />}
         {page === 'settings' && (
           <div className="settings-page">
             <div className="eyebrow">VOTRE ESPACE, VOS PRÉFÉRENCES</div>
             <h1>{fr.settings}</h1>
+            <UpdatesPanel onBusy={setBusy} />
             <section className="settings-card">
               <h2>{fr.themes}</h2>
               <p>Choisissez l’ambiance de votre atelier.</p>
@@ -556,7 +691,7 @@ export function App() {
             </section>
             <section className="settings-card">
               <h2>À propos d’AtelierCraft</h2>
-              <p>Version 0.1.0 · Socle en développement</p>
+              <p>Version {APP_VERSION} · Alpha en développement</p>
               <p>Interface française · Données locales · Aucun compte requis</p>
               <p>
                 Aménagement, fabrication, stocks et extensions : prévus aux
@@ -566,6 +701,17 @@ export function App() {
           </div>
         )}
       </main>
+      {workshop && (
+        <WorkshopForm
+          kind={workshop.kind}
+          furniture={workshop.furniture}
+          room={snapshot.project?.room}
+          busy={busy}
+          error={error}
+          onClose={() => setWorkshop(null)}
+          onApply={run}
+        />
+      )}
       {creating && (
         <div className="modal-backdrop">
           <section
@@ -587,8 +733,8 @@ export function App() {
             </span>
             <h2 id="new-title">Un nouveau départ.</h2>
             <p>
-              Donnez un nom à votre projet. Un premier panneau sera prêt à être
-              dimensionné.
+              Donnez un nom à votre projet et définissez la pièce. Ajoutez
+              ensuite vos panneaux et vos meubles avec les outils de conception.
             </p>
             <form onSubmit={(event) => void create(event)}>
               <label htmlFor="project-name">Nom du projet</label>
@@ -601,6 +747,15 @@ export function App() {
                 onChange={(event) => setName(event.target.value)}
                 disabled={busy}
               />
+              <RoomFields
+                values={roomDimensions}
+                onChange={setRoomDimensions}
+              />
+              {error && (
+                <p role="alert" className="form-error">
+                  {error}
+                </p>
+              )}
               <div className="modal-actions">
                 <button
                   type="button"

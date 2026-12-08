@@ -21,3 +21,9 @@ La relation du caisson de référence est couverte par un test Rust, sans expose
 SQLite, matériaux, optimisation, synchronisation et plugins ne sont pas encore nécessaires. Ne pas créer leurs crates ni dépendances avant leur implémentation. Extraire les modules de `atelier-core` lorsque les responsabilités et leur volume le justifient.
 
 L’historique est en mémoire et limité à 100 mutations ; il n’est pas écrit dans l’archive. La sauvegarde automatique, la récupération après incident et les projets récents sont encore à développer. La sauvegarde atomique protège le dernier fichier validé, elle ne remplace pas ces fonctions.
+
+## Extension alpha : atelier et assistance
+
+`atelier-core::workshop` ajoute une pièce rectangulaire par projet et des caissons paramétriques. Les pièces de fabrication, leur orientation et leur position sont générées et validées par Rust. Les caissons sont placés automatiquement dans la pièce avec un dégagement de 100 mm ; les modifications qui sortent de la pièce ou provoquent un chevauchement de caissons sont refusées sans mutation partielle. L’historique existant couvre les modifications de pièce et de meubles.
+
+L’adaptateur desktop contient deux modules distincts : `updates` pour la consultation manuelle des GitHub Releases et le téléchargement après confirmation, `diagnostics` pour des événements locaux à taille bornée. Aucun accès réseau générique n’est ajouté aux permissions de l’interface. Voir [UPDATES_AND_LOGS.md](UPDATES_AND_LOGS.md).

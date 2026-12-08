@@ -4,6 +4,16 @@
 
 Logiciel de bureau local pour concevoir du mobilier et préparer sa fabrication. Français en premier, aucun compte requis. Projet en développement ; ce socle n’est pas encore une V0.1 complète.
 
+## Alpha 0.1.1 — ajouts en vérification
+
+- Pièce rectangulaire configurable dès la création du projet.
+- Boîtes à outils : configurer la pièce, ajouter un panneau libre, ajouter et reconfigurer plusieurs caissons.
+- Paramètres de fabrication et placement automatique validés par Rust ; scène 3D de la pièce et des meubles.
+- Recherche manuelle des mises à jour GitHub, confirmation et téléchargement vérifié.
+- Page de journaux locaux avec filtre et export du diagnostic.
+
+Voir [les mises à jour et journaux](docs/UPDATES_AND_LOGS.md) et les limites dans la feuille de route. Le lien d’installateur 0.1.0 ci-dessous correspond à la première version ; il sera remplacé après vérification de l’installateur alpha.
+
 ## Première tranche implémentée
 
 - Atelier de conception affiché au démarrage, menus natifs Fichier/Édition/Affichage, création de projet et paramètres.

@@ -68,6 +68,7 @@ describe('desktop interface contract', () => {
     await screen.findByText('Dimensions de fabrication');
     expect(mockInvoke).toHaveBeenCalledWith('new_project', {
       name: 'Bibliothèque',
+      room: { length: '4000', width: '3000', height: '2500' },
     });
     fireEvent.change(screen.getByLabelText(/Longueur/), {
       target: { value: '600,125' },
@@ -131,4 +132,42 @@ describe('desktop interface contract', () => {
     );
     expect(localStorage.getItem('ateliercraft.theme')).toBe('dark');
   });
+});
+it('offers room and furniture tools and submits cabinet parameters to Rust', async () => {
+  const roomProject: Snapshot = {
+    ...snapshot,
+    project: {
+      ...snapshot.project!,
+      panels: [],
+      room: { length_um: 4000000, width_um: 3000000, height_um: 2500000 },
+      furniture: [],
+    },
+  };
+  mockInvoke.mockResolvedValue(roomProject);
+  render(<App />);
+  await waitFor(() =>
+    expect(
+      screen
+        .getByRole('button', { name: 'Ajouter un caisson' })
+        .hasAttribute('disabled'),
+    ).toBe(false),
+  );
+  fireEvent.click(screen.getByRole('button', { name: 'Ajouter un caisson' }));
+  fireEvent.change(screen.getByLabelText('Nom du meuble'), {
+    target: { value: 'Bibliothèque basse' },
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Valider' }));
+  await waitFor(() =>
+    expect(mockInvoke).toHaveBeenCalledWith('put_furniture', {
+      input: {
+        id: null,
+        name: 'Bibliothèque basse',
+        width: '600',
+        height: '720',
+        depth: '560',
+        thickness: '18',
+        shelves: 2,
+      },
+    }),
+  );
 });

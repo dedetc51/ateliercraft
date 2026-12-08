@@ -1,10 +1,12 @@
 //! Domain model independent from Tauri and the viewport. Lengths are integer micrometres.
 mod storage;
+mod workshop;
 use serde::{Deserialize, Serialize};
 pub use storage::{load, save};
 use uuid::Uuid;
+pub use workshop::{Furniture, Orientation, Room};
 
-pub const FORMAT_VERSION: u32 = 1;
+pub const FORMAT_VERSION: u32 = 2;
 pub const MAX_DIMENSION_UM: i64 = 100_000_000;
 
 #[derive(Debug, thiserror::Error)]
@@ -66,6 +68,12 @@ pub struct Panel {
     pub length_um: i64,
     pub width_um: i64,
     pub thickness_um: i64,
+    #[serde(default)]
+    pub position_um: [i64; 3],
+    #[serde(default)]
+    pub orientation: Orientation,
+    #[serde(default)]
+    pub furniture_id: Option<Uuid>,
 }
 impl Panel {
     pub fn validate(&self) -> Result<(), Error> {
@@ -100,6 +108,10 @@ pub struct Project {
     pub created_at: u64,
     pub modified_at: u64,
     pub panels: Vec<Panel>,
+    #[serde(default)]
+    pub room: Option<Room>,
+    #[serde(default)]
+    pub furniture: Vec<Furniture>,
 }
 impl Project {
     pub fn new(name: &str) -> Result<Self, Error> {
@@ -110,20 +122,25 @@ impl Project {
             name: name.trim().into(),
             created_at: now,
             modified_at: now,
+            room: None,
+            furniture: Vec::new(),
             panels: vec![Panel {
                 id: Uuid::new_v4(),
                 name: "Panneau 01".into(),
                 length_um: 720_000,
                 width_um: 560_000,
                 thickness_um: 18_000,
+                position_um: [0, 0, 0],
+                orientation: Orientation::Horizontal,
+                furniture_id: None,
             }],
         })
     }
     pub fn validate(&self) -> Result<(), Error> {
         validate_name(&self.name)?;
-        if self.panels.is_empty() || self.panels.len() > 1000 {
+        if self.panels.len() > 1000 {
             return Err(Error::Invalid(
-                "Un projet doit contenir entre 1 et 1 000 panneaux.".into(),
+                "Un projet ne peut pas dépasser 1 000 panneaux.".into(),
             ));
         }
         if self.modified_at < self.created_at {
@@ -136,6 +153,7 @@ impl Project {
                 return Err(Error::Invalid("Identifiants de panneaux dupliqués.".into()));
             }
         }
+        self.validate_workshop()?;
         Ok(())
     }
 }
@@ -174,6 +192,9 @@ pub fn cabinet_panels(
                 length_um: length,
                 width_um: depth,
                 thickness_um: thickness,
+                position_um: [0, 0, 0],
+                orientation: Orientation::Horizontal,
+                furniture_id: None,
             });
         }
     }

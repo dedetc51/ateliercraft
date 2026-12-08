@@ -54,11 +54,49 @@ pub fn save(path: &Path, project: &Project) -> Result<(), Error> {
         archive.finish()?;
     }
     temporary.as_file().sync_all()?;
+    backup_legacy(path, parent)?;
     temporary
         .persist(path)
         .map_err(|err| Error::Io(err.error))?;
     #[cfg(unix)]
     File::open(parent)?.sync_all()?;
+    Ok(())
+}
+
+// Preserve a valid v1 archive before the first replacement with the expanded v2 model.
+fn backup_legacy(path: &Path, parent: &Path) -> Result<(), Error> {
+    if !path.exists() || std::fs::metadata(path)?.len() > MAX_BYTES {
+        return Ok(());
+    }
+    let mut archive = match ZipArchive::new(File::open(path)?) {
+        Ok(archive) => archive,
+        Err(_) => return Ok(()),
+    };
+    let manifest = match archive.by_name("manifest.json") {
+        Ok(entry) => entry,
+        Err(_) => return Ok(()),
+    };
+    let mut bytes = Vec::new();
+    manifest.take(65537).read_to_end(&mut bytes)?;
+    if bytes.len() > 65536 {
+        return Ok(());
+    }
+    let is_legacy = serde_json::from_slice::<Manifest>(&bytes)
+        .is_ok_and(|manifest| manifest.format_version == 1);
+    if !is_legacy || load(path).is_err() {
+        return Ok(());
+    }
+    let mut name = path
+        .file_name()
+        .ok_or_else(|| Error::Invalid("Nom de projet invalide.".into()))?
+        .to_os_string();
+    name.push(format!(".v1-{}.bak", uuid::Uuid::new_v4()));
+    let mut backup = tempfile::NamedTempFile::new_in(parent)?;
+    backup.write_all(&std::fs::read(path)?)?;
+    backup.as_file().sync_all()?;
+    backup
+        .persist_noclobber(parent.join(name))
+        .map_err(|error| Error::Io(error.error))?;
     Ok(())
 }
 
@@ -111,7 +149,7 @@ pub fn load(path: &Path) -> Result<Project, Error> {
             .get("manifest.json")
             .ok_or_else(|| Error::Invalid("Manifeste absent.".into()))?,
     )?;
-    if manifest.format_version != FORMAT_VERSION {
+    if !matches!(manifest.format_version, 1 | FORMAT_VERSION) {
         return Err(Error::Invalid(
             "Version de projet non prise en charge. Aucune conversion automatique.".into(),
         ));
@@ -136,6 +174,53 @@ pub fn load(path: &Path) -> Result<Project, Error> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn migrates_v1_and_keeps_original_backup() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("legacy.ateliercraft");
+        let project = Project::new("Ancien projet").unwrap();
+        let mut data = serde_json::to_value(&project).unwrap();
+        data.as_object_mut().unwrap().remove("room");
+        data.as_object_mut().unwrap().remove("furniture");
+        for panel in data["panels"].as_array_mut().unwrap() {
+            for key in ["position_um", "orientation", "furniture_id"] {
+                panel.as_object_mut().unwrap().remove(key);
+            }
+        }
+        let manifest = Manifest {
+            format_version: 1,
+            app_version: "0.1.0".into(),
+            project_id: project.id,
+            created_at: project.created_at,
+            modified_at: project.modified_at,
+        };
+        let mut archive = ZipWriter::new(File::create(&path).unwrap());
+        archive
+            .start_file("manifest.json", SimpleFileOptions::default())
+            .unwrap();
+        archive
+            .write_all(&serde_json::to_vec(&manifest).unwrap())
+            .unwrap();
+        archive
+            .start_file("project.json", SimpleFileOptions::default())
+            .unwrap();
+        archive
+            .write_all(&serde_json::to_vec(&data).unwrap())
+            .unwrap();
+        archive.finish().unwrap();
+        let original = std::fs::read(&path).unwrap();
+        let loaded = load(&path).unwrap();
+        assert_eq!(loaded, project);
+        save(&path, &loaded).unwrap();
+        assert_eq!(load(&path).unwrap(), project);
+        let backups: Vec<_> = std::fs::read_dir(dir.path())
+            .unwrap()
+            .filter_map(Result::ok)
+            .filter(|entry| entry.file_name().to_string_lossy().ends_with(".bak"))
+            .collect();
+        assert_eq!(backups.len(), 1);
+        assert_eq!(std::fs::read(backups[0].path()).unwrap(), original);
+    }
     #[test]
     fn roundtrip_and_atomic_overwrite() {
         let dir = tempfile::tempdir().unwrap();

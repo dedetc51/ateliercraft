@@ -963,3 +963,71 @@ svg {
 .cad-layout .main {
   margin-left: 74px;
 }
+.log-view,
+.release-notes {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 420px;
+  overflow: auto;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  padding: 16px;
+  border-radius: 8px;
+  font-size: 11px;
+  line-height: 1.7;
+}
+.settings-card .toolbar-actions {
+  flex-wrap: wrap;
+  margin: 18px 0;
+}
+.settings-card > button {
+  margin-top: 16px;
+}
+.modelling-tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 20px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+.workshop-fields {
+  border: 0;
+  margin: 16px 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.workshop-fields legend {
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+.workshop-fields label {
+  display: grid;
+  gap: 6px;
+  font-size: 12px;
+}
+.workshop-fields input {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.workshop-modal,
+.modal {
+  max-height: 92vh;
+  overflow: auto;
+}
+.form-error {
+  color: var(--danger);
+  font-size: 12px;
+}
+.furniture-item {
+  border-top: 1px solid var(--border);
+  font-weight: 600;
+}
