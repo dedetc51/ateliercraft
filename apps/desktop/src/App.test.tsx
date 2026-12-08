@@ -199,3 +199,37 @@ it('edits a selected cabinet in a docked properties box', async () => {
     }),
   );
 });
+it('closes the properties of a cabinet removed by undo', async () => {
+  const furniture = {
+    id: 'cabinet',
+    name: 'Caisson 1',
+    width_um: 600000,
+    height_um: 720000,
+    depth_um: 560000,
+    thickness_um: 18000,
+    shelves: 2,
+    position_um: [0, 0, 0] as [number, number, number],
+  };
+  mockInvoke.mockImplementation(async (command) =>
+    command === 'history'
+      ? { ...snapshot, project: { ...snapshot.project!, furniture: [] } }
+      : {
+          ...snapshot,
+          can_undo: true,
+          project: {
+            ...snapshot.project!,
+            room: { length_um: 4000000, width_um: 3000000, height_um: 2500000 },
+            furniture: [furniture],
+          },
+        },
+  );
+  render(<App />);
+  fireEvent.click(
+    await screen.findByRole('button', { name: 'Sélectionner Caisson 1' }),
+  );
+  expect(screen.getByLabelText('Nom du meuble')).toBeTruthy();
+  fireEvent.click(screen.getByTitle('Annuler'));
+  await waitFor(() =>
+    expect(screen.queryByLabelText('Nom du meuble')).toBeNull(),
+  );
+});

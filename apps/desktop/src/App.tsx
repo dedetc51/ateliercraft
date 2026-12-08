@@ -102,6 +102,10 @@ export function App() {
         const result = await invoke<Snapshot | null>(command, args);
         if (result) {
           setSnapshot(result);
+          if (['history', 'open_project', 'new_project'].includes(command)) {
+            setWorkshop(null);
+            setDrawingTool('select');
+          }
           setSelected((previous) =>
             result.project?.panels.some((panel) => panel.id === previous)
               ? previous
@@ -823,8 +827,8 @@ export function App() {
             </span>
             <h2 id="new-title">Un nouveau départ.</h2>
             <p>
-              Donnez un nom à votre projet et définissez la pièce. Ajoutez
-              ensuite vos panneaux et vos meubles avec les outils de conception.
+              Donnez un nom au projet. Dessinez ensuite la pièce et les meubles
+              directement dans le plan avec les boîtes à outils.
             </p>
             <form onSubmit={(event) => void create(event)}>
               <label htmlFor="project-name">Nom du projet</label>

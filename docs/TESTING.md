@@ -62,3 +62,13 @@ Révision `0f327b8b69b7d36ba52241b337e17803baef638f` : [contrôles multiplatefor
 [Installateur alpha Windows x64](https://github.com/dedetc51/ateliercraft/actions/runs/48050812374/artifacts/16162413961) : ZIP de 302 483 320 octets, EXE et empreinte SHA-256 ; version expérimentale non signée, disponible jusqu’au 7 janvier 2027.
 
 Essai du binaire de production Linux téléchargé de cette CI, empreinte vérifiée : formulaire de pièce rectangulaire au nouveau projet, création de la pièce et de deux caissons via la barre d’outils, accès à la recherche de mises à jour et réponse réelle « Aucune version n’est encore publiée sur GitHub ». La page Journaux affiche le démarrage, les créations et le résultat de cette recherche. La lecture des anciens fichiers et leur sauvegarde préalable, la persistance de plusieurs meubles et le refus de téléchargements corrompus sont couverts par les tests Rust. Le téléchargement réel d’une mise à jour publiée n’a pas été essayé, car aucune release n’existe encore ; les artefacts de CI ne sont pas des releases.
+
+## Boîtes à outils alpha.2 — dessin direct
+
+La première révision `7af35b4` a passé les [contrôles multiplateformes](https://github.com/dedetc51/ateliercraft/actions/runs/48058313626) : Rust/Clippy/tests, TypeScript/lint/tests/build, formatage et audits. 17 tests Rust et 14 tests d’interface passent pour cette révision. Un test de régression supplémentaire vérifie la fermeture des propriétés lorsqu’Annuler retire le meuble sélectionné.
+
+Compilation locale avec interface embarquée exécutée avec `CARGO_PROFILE_DEV_DEBUG=0 npm run desktop build -- --debug --no-bundle -- --locked`. Dans la fenêtre Linux sur Xvfb : création d’un projet vide, rectangle de pièce en deux clics (3 970 × 3 400 mm après accrochage), passage à l’outil caisson, rectangle de meuble en deux clics, sélection et affichage des paramètres à droite (600 × 720 × 550 mm, panneaux de 18 mm, deux étagères). Aucune fenêtre de conception ne recouvre le plan. Les tests automatisés couvrent aussi les coins inversés, l’accrochage, les rectangles invalides, les chevauchements refusés, les annulations de trait et la sauvegarde/réouverture.
+
+![Dessin direct dans la fenêtre du logiciel](images/drawing-toolboxes.png)
+
+Périmètre : une pièce rectangulaire active et plusieurs caissons/panneaux. Les pièces multiples, contours polygonaux, ouvertures et outils de déplacement restent à développer. Voir [DRAWING_TOOLS.md](DRAWING_TOOLS.md).

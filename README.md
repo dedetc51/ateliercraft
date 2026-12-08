@@ -4,7 +4,7 @@
 
 Logiciel de bureau local pour concevoir du mobilier et préparer sa fabrication. Français en premier, aucun compte requis. Projet en développement ; ce socle n’est pas encore une V0.1 complète.
 
-## Alpha 0.1.1-alpha.2 — dessin en cours de vérification
+## Alpha 0.1.1-alpha.2 — premières boîtes à outils de dessin
 
 Les boîtes à outils ancrées permettent de dessiner directement une pièce rectangulaire, des panneaux et des caissons en deux clics dans un plan. Les paramètres et propriétés se modifient sur les côtés, sans fenêtre de conception superposée. Voir [les outils de dessin et leurs limites](docs/DRAWING_TOOLS.md). L’installateur ci-dessous reste celui de l’alpha précédente jusqu’à validation de la nouvelle construction.
 
@@ -65,4 +65,4 @@ Les compilations et tests automatisés réussissent sous Linux x86_64, Windows x
 
 Licence cible : GPL-3.0-only ; sa formalisation et la vérification du nom précèdent la publication officielle. Aucune licence commerciale ou compatibilité de distribution non vérifiée n’est garantie.
 
-![Atelier de conception — exécutable Linux autonome](docs/images/ateliercraft-linux.png)
+![Boîtes à outils de dessin et propriétés ancrées](docs/images/drawing-toolboxes.png)
