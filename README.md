@@ -6,7 +6,7 @@ Logiciel de bureau local pour concevoir du mobilier et préparer sa fabrication.
 
 ## Alpha 0.1.1-alpha.2 — premières boîtes à outils de dessin
 
-Les boîtes à outils ancrées permettent de dessiner directement une pièce rectangulaire, des panneaux et des caissons en deux clics dans un plan. Les paramètres et propriétés se modifient sur les côtés, sans fenêtre de conception superposée. Voir [les outils de dessin et leurs limites](docs/DRAWING_TOOLS.md). L’installateur ci-dessous reste celui de l’alpha précédente jusqu’à validation de la nouvelle construction.
+Les boîtes à outils ancrées permettent de dessiner directement une pièce rectangulaire, des panneaux et des caissons en deux clics dans un plan. Les paramètres et propriétés se modifient sur les côtés, sans fenêtre de conception superposée. Voir [les outils de dessin et leurs limites](docs/DRAWING_TOOLS.md). L’installateur ci-dessous inclut ces outils. Les contrôles et compilations Windows, Linux et macOS ARM64, ainsi que l’installation et le démarrage de contrôle Windows, ont réussi.
 
 ## Alpha précédente — ajouts vérifiés
 
@@ -47,9 +47,9 @@ Un installateur Windows expérimental NSIS est préparé par un workflow sépar�
 
 ## Installateur Windows d’essai
 
-[Télécharger l’installateur Windows x64 — ZIP, environ 302 Mo](https://github.com/dedetc51/ateliercraft/actions/runs/48050812374/artifacts/16162413961).
+[Télécharger l’installateur Windows x64 — ZIP, environ 302 Mo](https://github.com/dedetc51/ateliercraft/actions/runs/48059410420/artifacts/16167761334).
 
-Extraire le ZIP puis lancer `AtelierCraft_0.1.1-alpha.1_x64-setup.exe`. Installation et démarrage de contrôle réussis sur le runner Windows ; essai sur le PC cible encore nécessaire. Version expérimentale non signée, runtime WebView2 inclus pour une installation hors ligne. Artefact disponible jusqu’au 7 janvier 2027.
+Extraire le ZIP puis lancer `AtelierCraft_0.1.1-alpha.2_x64-setup.exe`. Installation et démarrage de contrôle réussis sur le runner Windows ; essai sur le PC cible encore nécessaire. Version expérimentale non signée, runtime WebView2 inclus pour une installation hors ligne. Artefact disponible jusqu’au 7 janvier 2027.
 
 ## Documentation
 
