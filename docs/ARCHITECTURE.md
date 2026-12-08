@@ -27,3 +27,7 @@ L’historique est en mémoire et limité à 100 mutations ; il n’est pas écr
 `atelier-core::workshop` ajoute une pièce rectangulaire par projet et des caissons paramétriques. Les pièces de fabrication, leur orientation et leur position sont générées et validées par Rust. Les caissons sont placés automatiquement dans la pièce avec un dégagement de 100 mm ; les modifications qui sortent de la pièce ou provoquent un chevauchement de caissons sont refusées sans mutation partielle. L’historique existant couvre les modifications de pièce et de meubles.
 
 L’adaptateur desktop contient deux modules distincts : `updates` pour la consultation manuelle des GitHub Releases et le téléchargement après confirmation, `diagnostics` pour des événements locaux à taille bornée. Aucun accès réseau générique n’est ajouté aux permissions de l’interface. Voir [UPDATES_AND_LOGS.md](UPDATES_AND_LOGS.md).
+
+## Dessin direct
+
+`atelier-core::drawing` transforme un tracé rectangulaire en pièce, panneau ou caisson et valide sa géométrie, son accrochage et sa position avant toute mutation. Le frontend porte seulement le premier coin, l’aperçu et les conversions de coordonnées du plan. La commande `draw_rectangle` utilise la transaction de session et l’historique existants. `DrawingTools.tsx` affiche le plan et ses boîtes à outils ; `WorkshopForm` devient une palette de propriétés ancrée. Le format projet 2 reste inchangé pour cette tranche.

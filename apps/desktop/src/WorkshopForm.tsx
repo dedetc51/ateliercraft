@@ -111,13 +111,8 @@ export function WorkshopForm({
     </label>
   );
   return (
-    <div className="modal-backdrop">
-      <section
-        className="modal workshop-modal"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="workshop-title"
-      >
+    <div className="inline-tool-properties">
+      <section className="tool-properties" aria-labelledby="workshop-title">
         <h2 id="workshop-title">
           {kind === 'room'
             ? 'Configurer la pièce'
@@ -147,8 +142,8 @@ export function WorkshopForm({
                 {input('shelves', 'Nombre d’étagères')}
                 <p>
                   Joues pleines, dessus et dessous entre les joues, sans fond ni
-                  portes. Le placement dans la pièce est automatique. Les
-                  panneaux sont recalculés par Rust.
+                  portes. La position du meuble est conservée. Les panneaux sont
+                  recalculés par Rust.
                 </p>
               </>
             )}

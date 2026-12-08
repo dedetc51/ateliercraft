@@ -76,6 +76,35 @@ fn mutate(
     }
     Ok(session.snapshot())
 }
+#[derive(Deserialize)]
+struct DrawingInput {
+    kind: atelier_core::DrawingKind,
+    start_um: [i64; 2],
+    end_um: [i64; 2],
+    height: String,
+    thickness: String,
+    shelves: usize,
+    snap_um: i64,
+}
+#[tauri::command]
+fn draw_rectangle(
+    drawing: DrawingInput,
+    state: State<'_, Mutex<Session>>,
+) -> Result<Snapshot, String> {
+    mutate(&state, |project| {
+        project
+            .draw_rectangle(atelier_core::Drawing {
+                kind: drawing.kind,
+                start_um: drawing.start_um,
+                end_um: drawing.end_um,
+                height_um: parse_mm(&drawing.height).map_err(|e| e.to_string())?,
+                thickness_um: parse_mm(&drawing.thickness).map_err(|e| e.to_string())?,
+                shelves: drawing.shelves,
+                snap_um: drawing.snap_um,
+            })
+            .map_err(|error| error.to_string())
+    })
+}
 #[tauri::command]
 fn configure_room(room: RoomInput, state: State<'_, Mutex<Session>>) -> Result<Snapshot, String> {
     mutate(&state, |p| {
@@ -159,9 +188,13 @@ fn current_project(state: State<'_, Mutex<Session>>) -> Result<Snapshot, String>
 fn new_project(
     name: String,
     room: Option<RoomInput>,
+    empty: Option<bool>,
     state: State<'_, Mutex<Session>>,
 ) -> Result<Snapshot, String> {
     let mut project = Project::new(&name).map_err(|e| e.to_string())?;
+    if empty.unwrap_or(false) {
+        project.panels.clear();
+    }
     if let Some(room) = room {
         project.panels.clear();
         project.set_room(room.parse()?).map_err(|e| e.to_string())?;
@@ -381,6 +414,7 @@ fn main() {
             updates::check_updates,
             updates::download_update,
             updates::cancel_update,
+            draw_rectangle,
             configure_room,
             put_furniture,
             add_panel,

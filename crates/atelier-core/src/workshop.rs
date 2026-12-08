@@ -123,6 +123,16 @@ impl Project {
         dimensions: [i64; 4],
         shelves: usize,
     ) -> Result<(), Error> {
+        self.put_furniture_at(id, name, dimensions, shelves, None)
+    }
+    pub(crate) fn put_furniture_at(
+        &mut self,
+        id: Option<Uuid>,
+        name: &str,
+        dimensions: [i64; 4],
+        shelves: usize,
+        position: Option<[i64; 3]>,
+    ) -> Result<(), Error> {
         self.validate()?;
         let [width, height, depth, thickness] = dimensions;
         if self.furniture.len() >= 100 && id.is_none() {
@@ -152,14 +162,16 @@ impl Project {
             depth_um: depth,
             thickness_um: thickness,
             shelves,
-            position_um: existing.map(|f| f.position_um).unwrap_or_default(),
+            position_um: position
+                .or_else(|| existing.map(|f| f.position_um))
+                .unwrap_or_default(),
         };
         // Validate arithmetic bounds before generating positions.
         for v in [width, height, depth, thickness] {
             validate_dimension(v)?;
         }
         let _ = furniture.panels()?;
-        if existing.is_none() {
+        if existing.is_none() && position.is_none() {
             let mut xs = vec![0];
             let mut zs = vec![0];
             for f in &self.furniture {

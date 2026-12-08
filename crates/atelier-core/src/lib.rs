@@ -1,6 +1,8 @@
 //! Domain model independent from Tauri and the viewport. Lengths are integer micrometres.
+mod drawing;
 mod storage;
 mod workshop;
+pub use drawing::{Drawing, DrawingKind};
 use serde::{Deserialize, Serialize};
 pub use storage::{load, save};
 use uuid::Uuid;

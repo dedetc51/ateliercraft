@@ -68,7 +68,7 @@ describe('desktop interface contract', () => {
     await screen.findByText('Dimensions de fabrication');
     expect(mockInvoke).toHaveBeenCalledWith('new_project', {
       name: 'Bibliothèque',
-      room: { length: '4000', width: '3000', height: '2500' },
+      empty: true,
     });
     fireEvent.change(screen.getByLabelText(/Longueur/), {
       target: { value: '600,125' },
@@ -133,7 +133,7 @@ describe('desktop interface contract', () => {
     expect(localStorage.getItem('ateliercraft.theme')).toBe('dark');
   });
 });
-it('offers room and furniture tools and submits cabinet parameters to Rust', async () => {
+it('activates drawing tools without opening a dialog', async () => {
   const roomProject: Snapshot = {
     ...snapshot,
     project: {
@@ -145,23 +145,51 @@ it('offers room and furniture tools and submits cabinet parameters to Rust', asy
   };
   mockInvoke.mockResolvedValue(roomProject);
   render(<App />);
-  await waitFor(() =>
-    expect(
-      screen
-        .getByRole('button', { name: 'Ajouter un caisson' })
-        .hasAttribute('disabled'),
-    ).toBe(false),
+  const tool = screen.getByRole('button', { name: 'Dessiner un meuble' });
+  await waitFor(() => expect(tool.hasAttribute('disabled')).toBe(false));
+  fireEvent.click(tool);
+  expect(tool.getAttribute('aria-pressed')).toBe('true');
+  expect(screen.queryByRole('dialog')).toBeNull();
+  expect(screen.getByLabelText('Hauteur de dessin du meuble')).toBeTruthy();
+  expect(
+    screen.getByRole('img', {
+      name: 'Plan de dessin de la pièce et des meubles',
+    }),
+  ).toBeTruthy();
+});
+it('edits a selected cabinet in a docked properties box', async () => {
+  const furniture = {
+    id: 'cabinet',
+    name: 'Caisson 1',
+    width_um: 600000,
+    height_um: 720000,
+    depth_um: 560000,
+    thickness_um: 18000,
+    shelves: 2,
+    position_um: [0, 0, 0] as [number, number, number],
+  };
+  mockInvoke.mockResolvedValue({
+    ...snapshot,
+    project: {
+      ...snapshot.project!,
+      room: { length_um: 4000000, width_um: 3000000, height_um: 2500000 },
+      furniture: [furniture],
+    },
+  });
+  render(<App />);
+  fireEvent.click(
+    await screen.findByRole('button', { name: 'Sélectionner Caisson 1' }),
   );
-  fireEvent.click(screen.getByRole('button', { name: 'Ajouter un caisson' }));
+  expect(screen.queryByRole('dialog')).toBeNull();
   fireEvent.change(screen.getByLabelText('Nom du meuble'), {
-    target: { value: 'Bibliothèque basse' },
+    target: { value: 'Caisson modifié' },
   });
   fireEvent.click(screen.getByRole('button', { name: 'Valider' }));
   await waitFor(() =>
     expect(mockInvoke).toHaveBeenCalledWith('put_furniture', {
       input: {
-        id: null,
-        name: 'Bibliothèque basse',
+        id: 'cabinet',
+        name: 'Caisson modifié',
         width: '600',
         height: '720',
         depth: '560',

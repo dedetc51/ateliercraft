@@ -4,7 +4,11 @@
 
 Logiciel de bureau local pour concevoir du mobilier et préparer sa fabrication. Français en premier, aucun compte requis. Projet en développement ; ce socle n’est pas encore une V0.1 complète.
 
-## Alpha 0.1.1 — ajouts vérifiés
+## Alpha 0.1.1-alpha.2 — dessin en cours de vérification
+
+Les boîtes à outils ancrées permettent de dessiner directement une pièce rectangulaire, des panneaux et des caissons en deux clics dans un plan. Les paramètres et propriétés se modifient sur les côtés, sans fenêtre de conception superposée. Voir [les outils de dessin et leurs limites](docs/DRAWING_TOOLS.md). L’installateur ci-dessous reste celui de l’alpha précédente jusqu’à validation de la nouvelle construction.
+
+## Alpha précédente — ajouts vérifiés
 
 - Pièce rectangulaire configurable dès la création du projet.
 - Boîtes à outils : configurer la pièce, ajouter un panneau libre, ajouter et reconfigurer plusieurs caissons.

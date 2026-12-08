@@ -61,7 +61,7 @@ dependencies = [
 
 [[package]]
 name = "atelier-core"
-version = "0.1.1-alpha.1"
+version = "0.1.1-alpha.2"
 dependencies = [
  "serde",
  "serde_json",
@@ -73,7 +73,7 @@ dependencies = [
 
 [[package]]
 name = "ateliercraft-desktop"
-version = "0.1.1-alpha.1"
+version = "0.1.1-alpha.2"
 dependencies = [
  "atelier-core",
  "reqwest",

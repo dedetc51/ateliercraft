@@ -80,7 +80,8 @@ pub fn read_logs(state: State<'_, Diagnostics>) -> Result<LogView, String> {
 pub fn record_diagnostic(code: String, state: State<'_, Diagnostics>) -> Result<(), String> {
     // Fixed codes prevent project names, paths, JS exception contents or tokens entering the log.
     let (level, code) = match code.as_str() {
-        "workshop.room.ok"
+        "workshop.drawing.ok"
+        | "workshop.room.ok"
         | "workshop.furniture.ok"
         | "workshop.panel.ok"
         | "project.new.ok"
@@ -88,7 +89,8 @@ pub fn record_diagnostic(code: String, state: State<'_, Diagnostics>) -> Result<
         | "project.save.ok"
         | "project.resize.ok"
         | "history.ok" => ("INFO", code.as_str()),
-        "workshop.room.failed"
+        "workshop.drawing.failed"
+        | "workshop.room.failed"
         | "workshop.furniture.failed"
         | "workshop.panel.failed"
         | "project.new.failed"

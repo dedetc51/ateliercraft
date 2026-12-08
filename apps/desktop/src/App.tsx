@@ -38,8 +38,15 @@ import {
   reportDiagnostic,
   APP_VERSION,
 } from './Support';
-import { WorkshopForm, RoomFields, type WorkshopKind } from './WorkshopForm';
+import { WorkshopForm, type WorkshopKind } from './WorkshopForm';
 import type { Furniture } from './types';
+import {
+  DrawingToolbox,
+  DrawingPlan,
+  defaultDrawingOptions,
+  type DrawingTool,
+  type RectangleStroke,
+} from './DrawingTools';
 const desktop = isTauri();
 const previewPanel: Panel = {
   id: 'preview',
@@ -59,11 +66,9 @@ export function App() {
   const [notice, setNotice] = useState('');
   const [creating, setCreating] = useState(false);
   const [name, setName] = useState('Mon premier meuble');
-  const [roomDimensions, setRoomDimensions] = useState({
-    length: '4000',
-    width: '3000',
-    height: '2500',
-  });
+  const [drawingTool, setDrawingTool] = useState<DrawingTool>('select');
+  const [drawingOptions, setDrawingOptions] = useState(defaultDrawingOptions);
+  const [view, setView] = useState<'plan' | '3d'>('plan');
   const [workshop, setWorkshop] = useState<{
     kind: WorkshopKind;
     furniture?: Furniture;
@@ -108,6 +113,7 @@ export function App() {
                 configure_room: 'workshop.room.ok',
                 put_furniture: 'workshop.furniture.ok',
                 add_panel: 'workshop.panel.ok',
+                draw_rectangle: 'workshop.drawing.ok',
                 new_project: 'project.new.ok',
                 open_project: 'project.open.ok',
                 save_project: 'project.save.ok',
@@ -127,6 +133,7 @@ export function App() {
               configure_room: 'workshop.room.failed',
               put_furniture: 'workshop.furniture.failed',
               add_panel: 'workshop.panel.failed',
+              draw_rectangle: 'workshop.drawing.failed',
               new_project: 'project.new.failed',
               open_project: 'project.open.failed',
               save_project: 'project.save.failed',
@@ -212,6 +219,66 @@ export function App() {
       unlisten?.();
     };
   }, [snapshot.dirty, busy]);
+  const activateDrawingTool = useCallback((tool: DrawingTool) => {
+    setDrawingTool(tool);
+    setView('plan');
+    setWorkshop(null);
+    setError('');
+    setDrawingOptions((previous) => ({
+      ...previous,
+      height:
+        tool === 'room' ? '2500' : tool === 'cabinet' ? '720' : previous.height,
+    }));
+  }, []);
+  const selectDrawingObject = (id: string) => {
+    setSelected(id);
+    setError('');
+    const furniture = snapshot.project?.furniture?.find(
+      (item) => item.id === id,
+    );
+    setWorkshop(furniture ? { kind: 'furniture', furniture } : null);
+  };
+  const commitDrawing = async (drawing: RectangleStroke) => {
+    const success = await run('draw_rectangle', { drawing });
+    if (success) {
+      setWorkshop(null);
+      setNotice('Tracé validé.');
+    }
+    return success;
+  };
+  useEffect(() => {
+    const handle = (event: KeyboardEvent) => {
+      if (
+        page !== 'editor' ||
+        creating ||
+        busy ||
+        !snapshot.project ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.altKey ||
+        event.target instanceof HTMLInputElement ||
+        event.target instanceof HTMLTextAreaElement ||
+        event.target instanceof HTMLSelectElement
+      )
+        return;
+      const shortcuts: Record<string, DrawingTool> = {
+        v: 'select',
+        r: 'room',
+        p: 'panel',
+        c: 'cabinet',
+      };
+      const tool = shortcuts[event.key.toLowerCase()];
+      if (
+        tool &&
+        ((tool !== 'panel' && tool !== 'cabinet') || snapshot.project.room)
+      ) {
+        event.preventDefault();
+        activateDrawingTool(tool);
+      }
+    };
+    window.addEventListener('keydown', handle);
+    return () => window.removeEventListener('keydown', handle);
+  }, [activateDrawingTool, page, busy, snapshot.project, creating]);
   const panel =
     snapshot.project?.panels.find((p) => p.id === selected) ??
     snapshot.project?.panels[0] ??
@@ -219,9 +286,12 @@ export function App() {
   const create = async (event: FormEvent) => {
     event.preventDefault();
     if (!(await canReplace())) return;
-    if (await run('new_project', { name, room: roomDimensions })) {
+    if (await run('new_project', { name, empty: true })) {
       setCreating(false);
       setPage('editor');
+      setView('plan');
+      setDrawingTool('room');
+      setWorkshop(null);
     }
   };
   return (
@@ -500,51 +570,43 @@ export function App() {
                 </button>
               </div>
             </div>
-            <div
-              className="modelling-tools"
-              role="toolbar"
-              aria-label="Outils de conception"
-            >
-              <button
-                className="button secondary"
-                disabled={!desktop || busy || !snapshot.project}
-                onClick={() => {
-                  setError('');
-                  setWorkshop({ kind: 'room' });
-                }}
-              >
-                Configurer la pièce
-              </button>
-              <button
-                className="button secondary"
-                disabled={!desktop || busy || !snapshot.project}
-                onClick={() => {
-                  setError('');
-                  setWorkshop({ kind: 'panel' });
-                }}
-              >
-                Ajouter un panneau
-              </button>
-              <button
-                className="button primary"
-                disabled={!desktop || busy || !snapshot.project?.room}
-                onClick={() => {
-                  setError('');
-                  setWorkshop({ kind: 'furniture' });
-                }}
-              >
-                Ajouter un caisson
-              </button>
-              {snapshot.project?.room && (
-                <span className="small muted">
-                  Pièce : {displayMm(snapshot.project.room.length_um)} ×{' '}
-                  {displayMm(snapshot.project.room.width_um)} ×{' '}
-                  {displayMm(snapshot.project.room.height_um)} mm
-                </span>
-              )}
+            <div className="drawing-viewbar">
+              <div role="group" aria-label="Vue de travail">
+                <button
+                  className={view === 'plan' ? 'active' : ''}
+                  onClick={() => setView('plan')}
+                >
+                  Plan de dessin
+                </button>
+                <button
+                  className={view === '3d' ? 'active' : ''}
+                  onClick={() => {
+                    setDrawingTool('select');
+                    setView('3d');
+                  }}
+                >
+                  Vue 3D
+                </button>
+              </div>
+              <span>
+                {snapshot.project?.room
+                  ? `Pièce : ${displayMm(snapshot.project.room.length_um)} × ${displayMm(snapshot.project.room.width_um)} mm`
+                  : 'Dessinez une pièce pour commencer.'}
+              </span>
             </div>
             <div className="editor-body">
-              <aside className="tree panel">
+              <DrawingToolbox
+                tool={drawingTool}
+                onTool={activateDrawingTool}
+                options={drawingOptions}
+                onOptions={setDrawingOptions}
+                disabled={!desktop || busy || !snapshot.project}
+                hasRoom={!!snapshot.project?.room}
+              />
+
+              <aside
+                className={`tree panel ${view === 'plan' ? 'plan-tree' : ''}`}
+              >
                 <h2>{fr.projectTree}</h2>
                 <div className="tree-root">
                   <ChevronRight size={14} />
@@ -581,71 +643,110 @@ export function App() {
                 </p>
               </aside>
               <section className="scene">
-                <div className="scene-caption">
-                  <span>
-                    <MousePointer2 size={14} />
-                    Sélection
-                  </span>
-                  <span>Perspective · mm</span>
-                </div>
-                <Suspense
-                  fallback={
-                    <div className="viewport-error" role="status">
-                      Chargement de la vue 3D…
-                    </div>
-                  }
-                >
-                  <Viewport
-                    panels={snapshot.project?.panels ?? [previewPanel]}
-                    room={snapshot.project?.room ?? null}
+                {view === 'plan' && snapshot.project ? (
+                  <DrawingPlan
+                    key={`${snapshot.project.id}-${drawingTool}`}
+                    project={snapshot.project}
+                    tool={drawingTool}
+                    options={drawingOptions}
+                    disabled={busy}
                     selected={selected}
-                    onSelect={setSelected}
-                    dark={dark}
-                  />
-                </Suspense>
-                <div className="scene-help">
-                  Glisser : orbite · Molette : zoom · Clic droit : déplacement
-                </div>
-              </section>
-              <aside className="inspector panel">
-                <h2>{fr.inspector}</h2>
-                {panel.furniture_id && (
-                  <button
-                    className="button secondary"
-                    onClick={() => {
-                      const furniture = snapshot.project?.furniture?.find(
-                        (f) => f.id === panel.furniture_id,
-                      );
-                      if (furniture) {
-                        setError('');
-                        setWorkshop({ kind: 'furniture', furniture });
-                      }
+                    onSelect={selectDrawingObject}
+                    onDraw={commitDrawing}
+                    onTool={activateDrawingTool}
+                    onConfigureRoom={() => {
+                      setError('');
+                      setWorkshop({ kind: 'room' });
                     }}
-                  >
-                    Configurer ce meuble
-                  </button>
-                )}
-                {selected === panel.id ? (
-                  <Inspector
-                    key={`${panel.id}-${panel.length_um}-${panel.width_um}-${panel.thickness_um}`}
-                    panel={panel}
-                    disabled={
-                      !desktop ||
-                      busy ||
-                      !snapshot.project ||
-                      !!panel.furniture_id
-                    }
-                    onApply={(length, width, thickness) =>
-                      void run('resize_panel', {
-                        id: panel.id,
-                        length,
-                        width,
-                        thickness,
-                      })
-                    }
                   />
                 ) : (
-                  <p className="panel-hint">{fr.noSelection}</p>
+                  <>
+                    <div className="scene-caption">
+                      <span>
+                        <MousePointer2 size={14} />
+                        Sélection
+                      </span>
+                      <span>Perspective · mm</span>
+                    </div>
+                    <Suspense
+                      fallback={
+                        <div className="viewport-error" role="status">
+                          Chargement de la vue 3D…
+                        </div>
+                      }
+                    >
+                      <Viewport
+                        panels={snapshot.project?.panels ?? [previewPanel]}
+                        room={snapshot.project?.room ?? null}
+                        selected={selected}
+                        onSelect={(id) => {
+                          setSelected(id);
+                          setWorkshop(null);
+                        }}
+                        dark={dark}
+                      />
+                    </Suspense>
+                    <div className="scene-help">
+                      Glisser : orbite · Molette : zoom · Clic droit :
+                      déplacement
+                    </div>
+                  </>
+                )}
+              </section>
+              <aside className="inspector panel">
+                <h2>{workshop ? 'Propriétés de l’objet' : fr.inspector}</h2>
+                {workshop ? (
+                  <WorkshopForm
+                    key={`${workshop.kind}-${workshop.furniture?.id ?? 'room'}`}
+                    kind={workshop.kind}
+                    furniture={workshop.furniture}
+                    room={snapshot.project?.room}
+                    busy={busy}
+                    error={error}
+                    onClose={() => setWorkshop(null)}
+                    onApply={run}
+                  />
+                ) : (
+                  <>
+                    {panel.furniture_id && (
+                      <button
+                        className="button secondary"
+                        onClick={() => {
+                          const furniture = snapshot.project?.furniture?.find(
+                            (f) => f.id === panel.furniture_id,
+                          );
+                          if (furniture) {
+                            setError('');
+                            setWorkshop({ kind: 'furniture', furniture });
+                          }
+                        }}
+                      >
+                        Configurer ce meuble
+                      </button>
+                    )}
+                    {selected === panel.id ? (
+                      <Inspector
+                        key={`${panel.id}-${panel.length_um}-${panel.width_um}-${panel.thickness_um}`}
+                        panel={panel}
+                        disabled={
+                          !desktop ||
+                          busy ||
+                          !snapshot.project ||
+                          !!panel.furniture_id
+                        }
+                        onApply={(length, width, thickness) =>
+                          void run('resize_panel', {
+                            id: panel.id,
+                            length,
+                            width,
+                            thickness,
+                          })
+                        }
+                      />
+                    ) : (
+                      <p className="panel-hint">{fr.noSelection}</p>
+                    )}
+                  </>
                 )}
               </aside>
             </div>
@@ -701,17 +802,6 @@ export function App() {
           </div>
         )}
       </main>
-      {workshop && (
-        <WorkshopForm
-          kind={workshop.kind}
-          furniture={workshop.furniture}
-          room={snapshot.project?.room}
-          busy={busy}
-          error={error}
-          onClose={() => setWorkshop(null)}
-          onApply={run}
-        />
-      )}
       {creating && (
         <div className="modal-backdrop">
           <section
@@ -746,10 +836,6 @@ export function App() {
                 value={name}
                 onChange={(event) => setName(event.target.value)}
                 disabled={busy}
-              />
-              <RoomFields
-                values={roomDimensions}
-                onChange={setRoomDimensions}
               />
               {error && (
                 <p role="alert" className="form-error">

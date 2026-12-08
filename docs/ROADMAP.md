@@ -31,3 +31,7 @@ La publication des versions et des installateurs sur GitHub Releases sera mise e
 La recherche de mises à jour et les journaux sont avancés à l’alpha, avec le fonctionnement décrit dans [UPDATES_AND_LOGS.md](UPDATES_AND_LOGS.md). La section bêta ci-dessus décrit la demande initiale ; elle n’impose plus d’attendre la bêta.
 
 L’atelier gagne une configuration de pièce rectangulaire dès la création, des boutons de configuration et d’ajout de panneaux/caissons, plusieurs caissons paramétrables dans le même projet et une vue d’ensemble 3D. L’apparence reste provisoire. Les murs polygonaux, ouvertures, outils de dessin libre, déplacements à la souris, rotation des meubles et assemblages avancés restent à développer. Les blocages V0.1 déjà documentés (récents, récupération, sauvegarde automatique) restent ouverts.
+
+## Alpha 0.1.1-alpha.2 — boîtes à outils de dessin
+
+Première tranche de dessin direct dans un plan : sélection, rectangle de pièce, panneau horizontal, emprise de caisson, aperçu et accrochage, propriétés ancrées, annulation et vue 3D. Les fenêtres modales de conception sont remplacées par une boîte à outils et une palette latérale. Voir [DRAWING_TOOLS.md](DRAWING_TOOLS.md) pour le fonctionnement et le périmètre : une pièce active dans cette tranche ; les pièces multiples et contours libres restent à ajouter.
