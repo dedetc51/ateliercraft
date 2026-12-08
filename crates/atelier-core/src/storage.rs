@@ -79,7 +79,7 @@ pub fn load(path: &Path) -> Result<Project, Error> {
     let mut total: u64 = 0;
     for index in 0..archive.len() {
         let mut entry = archive.by_index(index)?;
-        let name = entry.name().to_owned();
+        let name = entry.name()?.into_owned();
         if !matches!(name.as_str(), "manifest.json" | "project.json")
             || entries.contains_key(&name)
             || entry.is_dir()
