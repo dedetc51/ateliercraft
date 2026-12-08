@@ -1,0 +1,10 @@
+node_modules/
+dist/
+target/
+*.log
+.DS_Store
+*.ateliercraft
+
+.tools/
+
+apps/desktop/src-tauri/gen/
