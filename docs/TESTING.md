@@ -72,3 +72,5 @@ Compilation locale avec interface embarquée exécutée avec `CARGO_PROFILE_DEV_
 ![Dessin direct dans la fenêtre du logiciel](images/drawing-toolboxes.png)
 
 Périmètre : une pièce rectangulaire active et plusieurs caissons/panneaux. Les pièces multiples, contours polygonaux, ouvertures et outils de déplacement restent à développer. Voir [DRAWING_TOOLS.md](DRAWING_TOOLS.md).
+
+Révision finale des boîtes à outils `2782c22fc43a8c4d984a7da85ed5c217d0307163` : [tous les contrôles et compilations réussis](https://github.com/dedetc51/ateliercraft/actions/runs/48059410432), avec **17 tests Rust et 15 tests d’interface**. Le [workflow installateur](https://github.com/dedetc51/ateliercraft/actions/runs/48059410420) a également réussi la création du paquet, l’installation pour l’utilisateur courant et le démarrage de contrôle de cinq secondes sur Windows. [Télécharger l’alpha.2 Windows x64](https://github.com/dedetc51/ateliercraft/actions/runs/48059410420/artifacts/16167761334) : ZIP de 302 488 963 octets, disponible jusqu’au 7 janvier 2027, avec EXE non signé et empreinte SHA-256. Les interactions graphiques complètes sur Windows restent à essayer sur le PC cible.
