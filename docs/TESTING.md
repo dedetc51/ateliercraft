@@ -54,3 +54,11 @@ L’audit Rust CI ne signale aucune vulnérabilité connue bloquante. Il signale
 Les compilations Windows et macOS ARM64 sont vérifiées. L’installateur NSIS Windows a aussi été installé silencieusement et le processus du logiciel maintenu pendant cinq secondes sur le runner ; ce contrôle ne vérifie pas visuellement les interactions. Le cycle complet des dialogues, de la conception et de la persistance reste à essayer sur ces systèmes et sur le PC cible. Une compilation Linux ne vaut pas validation de ces comportements.
 
 Sauvegarde automatique, récupération après incident, projets récents, panneaux rétractables, traduction complète, audit d’accessibilité et stabilisation des installateurs restent à développer. La V0.1 n’est pas déclarée terminée.
+
+## Alpha 0.1.1-alpha.1 — vérification du 8 décembre 2026
+
+Révision `0f327b8b69b7d36ba52241b337e17803baef638f` : [contrôles multiplateformes réussis](https://github.com/dedetc51/ateliercraft/actions/runs/48050812379), avec 14 tests Rust, 9 tests d’interface, contrôles de types, lint, Clippy, formatage, compilations et audits. Le [workflow Windows](https://github.com/dedetc51/ateliercraft/actions/runs/48050812374) a construit l’installateur alpha, puis réussi l’installation utilisateur courant et le démarrage de contrôle de cinq secondes.
+
+[Installateur alpha Windows x64](https://github.com/dedetc51/ateliercraft/actions/runs/48050812374/artifacts/16162413961) : ZIP de 302 483 320 octets, EXE et empreinte SHA-256 ; version expérimentale non signée, disponible jusqu’au 7 janvier 2027.
+
+Essai du binaire de production Linux téléchargé de cette CI, empreinte vérifiée : formulaire de pièce rectangulaire au nouveau projet, création de la pièce et de deux caissons via la barre d’outils, accès à la recherche de mises à jour et réponse réelle « Aucune version n’est encore publiée sur GitHub ». La page Journaux affiche le démarrage, les créations et le résultat de cette recherche. La lecture des anciens fichiers et leur sauvegarde préalable, la persistance de plusieurs meubles et le refus de téléchargements corrompus sont couverts par les tests Rust. Le téléchargement réel d’une mise à jour publiée n’a pas été essayé, car aucune release n’existe encore ; les artefacts de CI ne sont pas des releases.
