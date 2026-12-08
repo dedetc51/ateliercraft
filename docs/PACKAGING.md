@@ -19,7 +19,7 @@ Choix du premier installateur :
 
 - Installation pour l’utilisateur courant (`currentUser`), dans `%LOCALAPPDATA%\AtelierCraft`, sans installation générale dans Program Files.
 - Assistant et désinstalleur en français, raccourci dans le dossier AtelierCraft du menu Démarrer.
-- Runtime Microsoft WebView2 embarqué via `offlineInstaller` : son installation ne nécessite pas de connexion sur le PC cible. Il augmente la taille d’environ 127 Mo avant compression ; le poids réel dépend de la version téléchargée lors du build.
+- Runtime Microsoft WebView2 embarqué via `offlineInstaller` : son installation ne nécessite pas de connexion sur le PC cible. Le premier ZIP complet pèse environ 301 Mo ; le poids dépend de la version du runtime téléchargée lors du build.
 - Aucune association de fichiers `.ateliercraft` : l’ouverture par double-clic nécessite encore de traiter les arguments de démarrage. Utiliser **Ouvrir** dans le logiciel.
 - Icône Windows multirésolution produite avec l’outil officiel `tauri icon` à partir de l’icône existante, sans changement d’identité graphique.
 
@@ -36,3 +36,9 @@ Les options NSIS, les langues et l’intégration hors ligne de WebView2 suivent
 La configuration commune conserve `bundle.active: false`. Les installateurs MSI, APP/DMG, DEB/AppImage restent à préparer après vérification des icônes de distribution, des licences et du cycle de fonctionnement sur chaque plateforme. Ne pas publier de paquet sans autorisation.
 
 macOS exige la signature et la notarisation Apple pour une distribution stable, avec un compte développeur et un certificat. Aucun secret de signature n’est configuré dans ce dépôt. macOS Intel et Linux restent des plateformes secondaires. La matrice macOS utilise `macos-15`, un runner Apple Silicon selon la [référence GitHub](https://docs.github.com/en/actions/reference/runners/github-hosted-runners).
+
+## Premier paquet vérifié — 8 décembre 2026
+
+Le [workflow installateur](https://github.com/dedetc51/ateliercraft/actions/runs/48043469294) a réussi sur le commit `4e7d2d9`. Installation silencieuse avec code de sortie 0, présence de l’exécutable installé dans le dossier utilisateur et démarrage sans sortie prématurée pendant cinq secondes ont été vérifiés sur le runner Windows. Ce test n’est pas une validation complète du cycle de conception sur le PC cible.
+
+[Télécharger le ZIP Windows x64](https://github.com/dedetc51/ateliercraft/actions/runs/48043469294/artifacts/16160306713) : environ 301 Mo, contenant `AtelierCraft_0.1.0_x64-setup.exe` et son empreinte SHA-256. Extraire le ZIP puis lancer l’EXE. Artefact disponible jusqu’au 7 janvier 2027 ; un compte GitHub peut être nécessaire au téléchargement. Il s’agit d’un installateur expérimental non signé.

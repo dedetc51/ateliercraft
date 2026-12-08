@@ -30,4 +30,4 @@ Pas de permissions frontend génériques pour le shell, le réseau ou le systèm
 
 ## Suite
 
-Préparer l’installateur Windows expérimental demandé pour le PC fixe et vérifier son installation. Continuer ensuite les fonctions manquantes du socle V0.1 avant d’étendre le moteur et les outils de conception. Ne pas considérer les futures fonctions de dessin, déplacement ou fabrication comme disponibles tant qu’elles ne sont pas implémentées et testées.
+L’installateur Windows expérimental demandé pour le PC fixe a été construit, installé et démarré en CI. Il est disponible avec son empreinte SHA-256 via [PACKAGING.md](PACKAGING.md). Il reste à l’essayer sur le PC cible. Continuer ensuite les fonctions manquantes du socle V0.1 avant d’étendre le moteur et les outils de conception. Ne pas considérer les futures fonctions de dessin, déplacement ou fabrication comme disponibles tant qu’elles ne sont pas implémentées et testées.

@@ -51,6 +51,6 @@ Interface : création via IPC, saisies décimales envoyées sans calcul métier,
 
 L’audit Rust CI ne signale aucune vulnérabilité connue bloquante. Il signale la maintenance interrompue de `chrono 0.4.45`, dépendance transitive de l’écosystème Tauri ([RUSTSEC-2026-0543](https://rustsec.org/advisories/RUSTSEC-2026-0543)), sans mise à jour corrective disponible. Cet avertissement n’est pas masqué. Aucun résultat de cargo-audit local n’est revendiqué.
 
-Les compilations Windows et macOS ARM64 sont vérifiées ; leur fonctionnement graphique, les dialogues, la persistance et les installateurs doivent être essayés sur ces systèmes. Une compilation Linux ne vaut pas validation de ces comportements.
+Les compilations Windows et macOS ARM64 sont vérifiées. L’installateur NSIS Windows a aussi été installé silencieusement et le processus du logiciel maintenu pendant cinq secondes sur le runner ; ce contrôle ne vérifie pas visuellement les interactions. Le cycle complet des dialogues, de la conception et de la persistance reste à essayer sur ces systèmes et sur le PC cible. Une compilation Linux ne vaut pas validation de ces comportements.
 
 Sauvegarde automatique, récupération après incident, projets récents, panneaux rétractables, traduction complète, audit d’accessibilité et stabilisation des installateurs restent à développer. La V0.1 n’est pas déclarée terminée.

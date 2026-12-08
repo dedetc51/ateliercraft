@@ -31,6 +31,12 @@ Aperçu de l’interface : `npm run dev`. Compiler le frontend : `npm run build`
 
 Un installateur Windows expérimental NSIS est préparé par un workflow séparé, avec installation utilisateur courant et runtime WebView2 embarqué. Il est non signé et doit être essayé sur le PC cible. Les autres installateurs restent désactivés ; aucune release n’est publiée automatiquement. Voir [PACKAGING.md](docs/PACKAGING.md).
 
+## Installateur Windows d’essai
+
+[Télécharger l’installateur Windows x64 — ZIP, environ 301 Mo](https://github.com/dedetc51/ateliercraft/actions/runs/48043469294/artifacts/16160306713).
+
+Extraire le ZIP puis lancer `AtelierCraft_0.1.0_x64-setup.exe`. Installation et démarrage de contrôle réussis sur le runner Windows ; essai sur le PC cible encore nécessaire. Version expérimentale non signée, runtime WebView2 inclus pour une installation hors ligne. Artefact disponible jusqu’au 7 janvier 2027.
+
 ## Documentation
 
 - [Cahier des charges](docs/CAHIER_DES_CHARGES.md)
