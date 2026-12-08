@@ -2,7 +2,7 @@
 
 **Concevoir. Optimiser. Fabriquer.**
 
-Logiciel de bureau local pour concevoir du mobilier et préparer sa fabrication. Français en premier, aucun compte requis. Projet en développement ; ce socle n’est pas encore une V0.1 validée.
+Logiciel de bureau local pour concevoir du mobilier et préparer sa fabrication. Français en premier, aucun compte requis. Projet en développement ; ce socle n’est pas encore une V0.1 complète.
 
 ## Première tranche implémentée
 
@@ -29,7 +29,7 @@ npm run desktop dev
 
 Aperçu de l’interface : `npm run dev`. Compiler le frontend : `npm run build`. Compiler l’exécutable desktop : `npm run desktop build -- --no-bundle`.
 
-Le packaging est désactivé tant que les icônes de distribution, la signature et les vérifications multiplateformes ne sont pas prêtes. Aucun installateur ni release n’est publié automatiquement.
+Un installateur Windows expérimental NSIS est préparé par un workflow séparé, avec installation utilisateur courant et runtime WebView2 embarqué. Il est non signé et doit être essayé sur le PC cible. Les autres installateurs restent désactivés ; aucune release n’est publiée automatiquement. Voir [PACKAGING.md](docs/PACKAGING.md).
 
 ## Documentation
 
@@ -41,6 +41,8 @@ Le packaging est désactivé tant que les icônes de distribution, la signature 
 - [Format des projets](docs/PROJECT_FORMAT.md)
 - [Charte graphique](docs/DESIGN_SYSTEM.md)
 
-Windows et macOS restent à vérifier sur leurs systèmes respectifs. Le statut précis de l’environnement local figure dans la documentation de tests.
+Les compilations et tests automatisés réussissent sous Linux x86_64, Windows x86_64 et macOS ARM64. Le démarrage et le cycle création/enregistrement/réouverture ont été vérifiés sous Linux, y compris avec l’exécutable de production et le serveur de développement arrêté. Le fonctionnement graphique Windows et macOS reste à vérifier sur ces systèmes. Voir la documentation de tests.
 
 Licence cible : GPL-3.0-only ; sa formalisation et la vérification du nom précèdent la publication officielle. Aucune licence commerciale ou compatibilité de distribution non vérifiée n’est garantie.
+
+![Atelier de conception — exécutable Linux autonome](docs/images/ateliercraft-linux.png)

@@ -1,6 +1,6 @@
 # ADR 0001 — Socle local Rust/Tauri et interface React
 
-Statut : adopté pour le prototype V0.1, validation desktop multiplateforme en attente.
+Statut : adopté pour le prototype V0.1, compilation et tests validés en CI Linux/Windows/macOS ARM64 ; fonctionnement graphique validé sous Linux seulement.
 
 ## Contexte et problème
 

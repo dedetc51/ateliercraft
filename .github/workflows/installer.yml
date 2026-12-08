@@ -1,0 +1,64 @@
+name: Windows installer (experimental)
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/installer.yml'
+      - 'apps/desktop/**'
+      - 'crates/**'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - 'package.json'
+      - 'package-lock.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: windows-installer-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+jobs:
+  rust-and-desktop:
+    name: Windows x64 setup
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          cache: npm
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          targets: x86_64-pc-windows-msvc
+      - uses: Swatinem/rust-cache@e9d7b9f1e587218970671bac74e5511ed9506e6a # v2
+      - run: npm ci
+      - name: Build the experimental installer
+        run: npm run desktop build -- --ci --target x86_64-pc-windows-msvc --bundles nsis --config src-tauri/tauri.windows.conf.json -- --locked
+      - name: Install for the current user and start the software
+        shell: pwsh
+        run: |
+          $installers = @(Get-ChildItem 'target/x86_64-pc-windows-msvc/release/bundle/nsis/*-setup.exe')
+          if ($installers.Count -ne 1) { throw 'Expected exactly one Windows setup executable.' }
+          $setup = Start-Process -FilePath $installers[0].FullName -ArgumentList '/S' -Wait -PassThru
+          if ($setup.ExitCode -ne 0) { throw "Installer failed with exit code $($setup.ExitCode)." }
+          $installDirectory = Join-Path $env:LOCALAPPDATA 'AtelierCraft'
+          $executable = Join-Path $installDirectory 'ateliercraft-desktop.exe'
+          if (-not (Test-Path $executable)) { throw "Installed executable missing: $executable" }
+          $software = Start-Process -FilePath $executable -WorkingDirectory $installDirectory -PassThru
+          Start-Sleep -Seconds 5
+          $software.Refresh()
+          if ($software.HasExited) { throw "Installed software exited early with code $($software.ExitCode)." }
+          Stop-Process -Id $software.Id
+      - name: Write the installer checksum
+        shell: pwsh
+        run: |
+          Get-ChildItem 'target/x86_64-pc-windows-msvc/release/bundle/nsis/*-setup.exe' | ForEach-Object {
+            $hash = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+            "$hash  $($_.Name)" | Set-Content -Path "$($_.FullName).sha256" -Encoding ascii
+          }
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: AtelierCraft-Windows-x64-installer
+          path: |
+            target/x86_64-pc-windows-msvc/release/bundle/nsis/*-setup.exe
+            target/x86_64-pc-windows-msvc/release/bundle/nsis/*-setup.exe.sha256
+          if-no-files-found: error
+          retention-days: 30

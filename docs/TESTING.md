@@ -1,31 +1,56 @@
-# Vérifications — V0.1 en cours
+# Vérifications — premier socle desktop
 
-Environnement : Debian 13.8 x86_64, Node.js 20.19.2, npm 9.2.0, Rust stable 1.100.1 installé localement. GTK 3.24.49 et WebKitGTK 2.54.3 installés avec autorisation. Machine à un cœur et environ 711 Mio de RAM ; compilation limitée à un job.
+Le code du commit `22f91537d286426d1718d6d1b54f82f3967adf37` a passé le [workflow multiplateforme](https://github.com/dedetc51/ateliercraft/actions/runs/48039746560). Les mises à jour ultérieures de documentation et de packaging ne constituent pas une validation graphique supplémentaire de Windows ou macOS.
 
-## Contrôles effectués
+## Contrôles exécutés
 
-- Moteur Rust : première série de 7 tests réussie (avant mise à jour corrective ZIP).
-- `cargo check -p atelier-core --locked` : réussi lors de la première série.
-- `cargo clippy -p atelier-core --all-targets --locked -- -D warnings` : réussi lors de la première série.
-- Frontend : 5 tests réussis, avec IPC et vue 3D remplacés par des doubles de test. Ils vérifient le contrat de l’interface, pas une exécution réelle de Tauri.
-- Vérification TypeScript, ESLint et compilation Vite : réussies lors de la première série.
-- Audit npm après mise à jour des outils : aucune vulnérabilité connue signalée.
-- Le contrôle initial du workspace a confirmé l’absence de pkg-config ; les prérequis ont ensuite été installés et la compilation native a été relancée.
+| Contrôle                                                         | Résultat et environnement                                                                        |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `cargo fmt --all -- --check`                                     | Réussi en CI Linux, Windows et macOS ARM64 ; également exécuté localement                        |
+| `cargo check --workspace --locked`                               | Réussi en CI sur les trois plateformes                                                           |
+| `cargo clippy --workspace --all-targets --locked -- -D warnings` | Réussi en CI sur les trois plateformes                                                           |
+| `cargo test --workspace --locked`                                | 7 tests métier réussis localement après mise à jour ZIP ; réussi en CI sur les trois plateformes |
+| `npm run typecheck` et `npm run lint`                            | Réussis localement et en CI                                                                      |
+| `npm test`                                                       | 5 tests réussis localement et en CI                                                              |
+| `npm run build`                                                  | Réussi localement et en CI                                                                       |
+| `npm run format:check`                                           | Réussi en CI                                                                                     |
+| `npm audit --audit-level=moderate`                               | Aucune vulnérabilité connue signalée en CI                                                       |
+| `cargo audit`                                                    | Réussi en CI avec un avertissement de maintenance transitive décrit ci-dessous                   |
+| Build desktop de production sans bundle                          | Réussi en CI Linux x86_64, Windows x86_64 et macOS ARM64 ; binaires conservés en artefacts       |
 
-Les résultats finaux après les derniers changements seront ajoutés avant clôture de la phase.
+Le frontend compile avec un avertissement de taille concernant le module Three.js différé, d’environ 527 ko minifiés. Cet avertissement n’est pas désactivé. L’optimisation et la mesure de la mémoire GPU restent à réaliser.
 
-## Portée des tests
+## Essais réels sous Linux
+
+Environnement : Debian 13.8 x86_64, Node.js 20.19.2, npm 9.2.0, Rust stable 1.100.1 installé localement. GTK 3.24.49 et WebKitGTK 2.54.3 installés avec autorisation. Machine à un cœur et environ 711 Mio de RAM ; première compilation locale limitée à un job, sans informations de debug (`CARGO_PROFILE_DEV_DEBUG=0 cargo build --workspace --locked -j 1`).
+
+Une fenêtre du logiciel a été lancée sur Xvfb avec rendu Mesa logiciel. Vérifications réalisées :
+
+1. Démarrage avec les menus natifs Fichier/Édition/Affichage et l’atelier de conception.
+2. Création d’un projet avec le raccourci natif Ctrl+N et affichage d’un panneau, de la grille, des axes et de l’inspecteur.
+3. Modification de la longueur à **600,125 mm**, validation Rust et sauvegarde par le dialogue natif.
+4. Lecture indépendante de l’archive : longueur **600 125 µm**, largeur **560 000 µm**, épaisseur **18 000 µm**, nom de projet conservé.
+5. Arrêt du processus après sauvegarde, redémarrage, ouverture du fichier et vérification des dimensions dans l’inspecteur.
+6. Téléchargement de l’exécutable de production issu du workflow, vérification de son empreinte SHA-256, arrêt du serveur de développement et contrôle que le port 1420 est fermé.
+7. Démarrage de cet exécutable autonome et réouverture du même projet ; rotation de la caméra vérifiée dans la scène.
+8. Modification non enregistrée, demande native de fermeture, affichage de la confirmation et annulation de la fermeture ; retour aux dimensions sauvegardées par Annuler.
+
+Le test ne repose pas sur une page ouverte dans un navigateur externe. La capture ci-dessous provient de la fenêtre du binaire de production, serveur de développement arrêté.
+
+![Logiciel autonome sous Linux](images/ateliercraft-linux.png)
+
+L’affichage virtuel ne possède pas de service de bus d’accessibilité AT-SPI ; GTK signale cet avertissement au lancement. L’audit d’accessibilité et l’essai sur un bureau Linux complet restent à effectuer.
+
+## Portée des tests automatisés
 
 Rust : saisie décimale exacte, dimensions invalides, mutation transactionnelle, caisson 600 × 720 × 560 avec panneaux de 18, unicité des identifiants, archive sauvegardée/réouverte et remplacée, conservation du fichier après validation rejetée, chemins interdits, fichiers cassés, version inconnue et contenu excessif.
 
-Interface : création via IPC, saisies décimales envoyées sans calcul métier, affichage des erreurs d’ouverture, conservation du projet après annulation d’un dialogue et préférence de thème.
+Interface : création via IPC, saisies décimales envoyées sans calcul métier, affichage des erreurs d’ouverture, conservation du projet après annulation d’un dialogue et préférence de thème. Ces tests remplacent IPC et vue 3D par des doubles ; ils vérifient le contrat de l’interface et complètent les essais réels ci-dessus.
 
-## Limites
+## Sécurité et limites
 
-Windows et macOS ARM64 ne sont pas validés localement. La CI prévoit des compilations et tests sur ces plateformes ; un démarrage et un cycle de travail réels doivent compléter cette preuve.
+L’audit Rust CI ne signale aucune vulnérabilité connue bloquante. Il signale la maintenance interrompue de `chrono 0.4.45`, dépendance transitive de l’écosystème Tauri ([RUSTSEC-2026-0543](https://rustsec.org/advisories/RUSTSEC-2026-0543)), sans mise à jour corrective disponible. Cet avertissement n’est pas masqué. Aucun résultat de cargo-audit local n’est revendiqué.
 
-Le module Three.js chargé à l’ouverture de l’éditeur produit un avertissement Vite de taille : environ 527 ko minifiés. Le chargement différé évite de l’inclure dans le code initial de l’accueil ; l’optimisation et la mesure de la mémoire GPU restent à réaliser.
+Les compilations Windows et macOS ARM64 sont vérifiées ; leur fonctionnement graphique, les dialogues, la persistance et les installateurs doivent être essayés sur ces systèmes. Une compilation Linux ne vaut pas validation de ces comportements.
 
-Sauvegarde automatique, récupération après incident, projets récents, panneaux rétractables, traduction complète, audit d’accessibilité et installateurs restent à développer. La V0.1 n’est pas déclarée stabilisée.
-
-Les dépendances Rust seront auditées par le job CI `rust-audit`. Aucun résultat de cargo-audit local n’est revendiqué.
+Sauvegarde automatique, récupération après incident, projets récents, panneaux rétractables, traduction complète, audit d’accessibilité et stabilisation des installateurs restent à développer. La V0.1 n’est pas déclarée terminée.
