@@ -4,7 +4,7 @@
 
 Logiciel de bureau local pour concevoir du mobilier et préparer sa fabrication. Français en premier, aucun compte requis. Projet en développement ; ce socle n’est pas encore une V0.1 complète.
 
-## Alpha 0.1.1 — ajouts en vérification
+## Alpha 0.1.1 — ajouts vérifiés
 
 - Pièce rectangulaire configurable dès la création du projet.
 - Boîtes à outils : configurer la pièce, ajouter un panneau libre, ajouter et reconfigurer plusieurs caissons.
@@ -12,7 +12,7 @@ Logiciel de bureau local pour concevoir du mobilier et préparer sa fabrication.
 - Recherche manuelle des mises à jour GitHub, confirmation et téléchargement vérifié.
 - Page de journaux locaux avec filtre et export du diagnostic.
 
-Voir [les mises à jour et journaux](docs/UPDATES_AND_LOGS.md) et les limites dans la feuille de route. Le lien d’installateur 0.1.0 ci-dessous correspond à la première version ; il sera remplacé après vérification de l’installateur alpha.
+Voir [les mises à jour et journaux](docs/UPDATES_AND_LOGS.md) et les limites dans la feuille de route. Les contrôles et compilations passent sur Windows, Linux et macOS ARM64. L’installation et le démarrage de contrôle Windows ont réussi ; les essais complets sur le PC cible restent nécessaires.
 
 ## Première tranche implémentée
 
@@ -43,9 +43,9 @@ Un installateur Windows expérimental NSIS est préparé par un workflow sépar�
 
 ## Installateur Windows d’essai
 
-[Télécharger l’installateur Windows x64 — ZIP, environ 301 Mo](https://github.com/dedetc51/ateliercraft/actions/runs/48043469294/artifacts/16160306713).
+[Télécharger l’installateur Windows x64 — ZIP, environ 302 Mo](https://github.com/dedetc51/ateliercraft/actions/runs/48050812374/artifacts/16162413961).
 
-Extraire le ZIP puis lancer `AtelierCraft_0.1.0_x64-setup.exe`. Installation et démarrage de contrôle réussis sur le runner Windows ; essai sur le PC cible encore nécessaire. Version expérimentale non signée, runtime WebView2 inclus pour une installation hors ligne. Artefact disponible jusqu’au 7 janvier 2027.
+Extraire le ZIP puis lancer `AtelierCraft_0.1.1-alpha.1_x64-setup.exe`. Installation et démarrage de contrôle réussis sur le runner Windows ; essai sur le PC cible encore nécessaire. Version expérimentale non signée, runtime WebView2 inclus pour une installation hors ligne. Artefact disponible jusqu’au 7 janvier 2027.
 
 ## Documentation
 
